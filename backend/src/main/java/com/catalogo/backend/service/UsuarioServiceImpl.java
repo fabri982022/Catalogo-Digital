@@ -8,6 +8,7 @@ import com.catalogo.backend.repository.CatalogoRepository;
 import com.catalogo.backend.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +22,16 @@ public class UsuarioServiceImpl implements UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final CatalogoRepository catalogoRepository;
     private final UsuarioMapper usuarioMapper;
+    private final PasswordEncoder passwordEncoder;
 
     public UsuarioServiceImpl(UsuarioRepository usuarioRepository,
             CatalogoRepository catalogoRepository,
-            UsuarioMapper usuarioMapper) {
+            UsuarioMapper usuarioMapper,
+            PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.catalogoRepository = catalogoRepository;
         this.usuarioMapper = usuarioMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -47,6 +51,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Override
     public UsuarioDto save(UsuarioDto dto) {
         Usuario entity = usuarioMapper.toEntity(dto);
+        entity.setContrasena(passwordEncoder.encode(dto.getContrasena()));
 
         if (dto.getCatalogoId() != null) {
             Catalogo catalogo = catalogoRepository.findById(dto.getCatalogoId())
@@ -63,7 +68,7 @@ public class UsuarioServiceImpl implements UsuarioService {
                 .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado: " + id));
 
         entity.setNombreUsuario(dto.getNombreUsuario());
-        entity.setContrasena(dto.getContrasena());
+        entity.setContrasena(passwordEncoder.encode(dto.getContrasena()));
         entity.setEmail(dto.getEmail());
         entity.setActivo(dto.getActivo());
 

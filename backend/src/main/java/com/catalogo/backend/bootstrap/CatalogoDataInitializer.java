@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -30,15 +31,16 @@ public class CatalogoDataInitializer {
             CatalogoRepository catalogos, CategoriaRepository categorias, ProductoRepository productos,
             StockRepository stocks, @Value("${app.seed.admin-username:admin}") String adminUsername,
             @Value("${app.seed.admin-password:admin1234}") String adminPassword,
-            @Value("${app.seed.enabled:true}") boolean seedEnabled) {
+            @Value("${app.seed.enabled:true}") boolean seedEnabled, PasswordEncoder passwordEncoder) {
         return args -> initialize(usuarios, roles, usuariosRoles, catalogos, categorias, productos, stocks,
-                adminUsername, adminPassword, seedEnabled);
+                adminUsername, adminPassword, seedEnabled, passwordEncoder);
     }
 
     @Transactional
     void initialize(UsuarioRepository usuarios, RolRepository roles, UsuarioRolRepository usuariosRoles,
             CatalogoRepository catalogos, CategoriaRepository categorias, ProductoRepository productos,
-            StockRepository stocks, String adminUsername, String adminPassword, boolean seedEnabled) {
+            StockRepository stocks, String adminUsername, String adminPassword, boolean seedEnabled,
+            PasswordEncoder passwordEncoder) {
         if (!seedEnabled) {
             return;
         }
@@ -52,11 +54,9 @@ public class CatalogoDataInitializer {
         Usuario admin = usuarios.findByNombreUsuarioAndActivoTrue(adminUsername).orElseGet(() -> {
             Usuario user = new Usuario();
             user.setNombreUsuario(adminUsername);
-            user.setContrasena(adminPassword);
-            user.setActivo(true);
-            return usuarios.save(user);
+            return user;
         });
-        admin.setContrasena(adminPassword);
+        admin.setContrasena(passwordEncoder.encode(adminPassword));
         admin.setActivo(true);
         usuarios.save(admin);
         if (!usuariosRoles.findAll().stream().anyMatch(link -> link.getUsuario().getId().equals(admin.getId())

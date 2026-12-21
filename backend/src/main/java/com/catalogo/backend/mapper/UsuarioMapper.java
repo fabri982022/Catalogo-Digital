@@ -15,7 +15,6 @@ public class UsuarioMapper {
         UsuarioDto dto = new UsuarioDto();
         dto.setId(entity.getId());
         dto.setNombreUsuario(entity.getNombreUsuario());
-        dto.setContrasena(entity.getContrasena());
         dto.setEmail(entity.getEmail());
         dto.setActivo(entity.getActivo());
         dto.setFechaCreacion(entity.getFechaCreacion());

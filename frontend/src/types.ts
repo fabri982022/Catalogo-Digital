@@ -35,7 +35,7 @@ export type Catalogo = {
 }
 
 export type Usuario = {
-  id: number
+  id?: number
   nombreUsuario: string
 }
 
